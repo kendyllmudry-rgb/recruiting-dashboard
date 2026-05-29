@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruiting Sprint Dashboard — July 15, 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080f;
+    --surface: #0d1017;
+    --surface2: #131720;
+    --border: #1c2333;
+    --border2: #242d3f;
+    --text: #e8edf5;
+    --muted: #4a5568;
+    --muted2: #2d3748;
+    --tech: #818cf8;
+    --tech-dim: #818cf811;
+    --nontech: #34d399;
+    --nontech-dim: #34d39911;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --success: #4ade80;
+    --accent: #6366f1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+  h1, h2, h3 { font-family: 'Syne', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* HEADER */
+  .header {
+    max-width: 1000px;
+    margin: 0 auto 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .header-left .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header-left h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: #f0f4ff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .header-left .subtitle {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .days-left { color: var(--warn); font-weight: 600; }
+
+  .header-right {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 90px;
+  }
+  .stat-box .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+  .stat-box .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    color: #f0f4ff;
+  }
+  .stat-box .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .week-control {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .week-control .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .week-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .week-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    border-radius: 6px;
+    width: 28px; height: 28px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .week-btn:hover { border-color: var(--accent); color: var(--text); }
+  .week-num {
+    font-size: 26px;
+    font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    color: #f0f4ff;
+    min-width: 28px;
+    text-align: center;
+  }
+  .week-of { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* OVERALL PROGRESS */
+  .overall-bar {
+    max-width: 1000px;
+    margin: 0 auto 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 24px;
+  }
+  .bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .bar-label { color: #94a3b8; font-size: 13px; }
+  .bar-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--text); }
+  .progress-track {
+    background: var(--surface2);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.5s ease;
+  }
+
+  /* CARDS */
+  .cards {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    gap: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .card-tech { border: 1px solid #818cf833; }
+  .card-nontech { border: 1px solid #34d39933; }
+
+  .card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-tech .card-header { background: linear-gradient(135deg, #818cf80a 0%, transparent 100%); }
+  .card-nontech .card-header { background: linear-gradient(135deg, #34d3990a 0%, transparent 100%); }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f0f4ff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot { font-size: 10px; }
+  .card-tech .dot { color: var(--tech); }
+  .card-nontech .dot { color: var(--nontech); }
+  .card-goal { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .card-goal strong { color: #94a3b8; }
+
+  /* BADGES */
+  .badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+  }
+  .badge-on { background: #0d2b1a; color: var(--success); border: 1px solid #16a34a; }
+  .badge-risk { background: #2b1f0a; color: var(--warn); border: 1px solid #d97706; }
+  .badge-off { background: #2b0a0a; color: var(--danger); border: 1px solid #dc2626; }
+
+  /* HIRE PROGRESS SECTION */
+  .hire-progress {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hire-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .hire-label { color: #94a3b8; font-size: 13px; }
+  .hire-num {
+    font-size: 24px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: #f0f4ff;
+  }
+  .hire-num span { color: var(--muted); font-size: 15px; }
+
+  /* TABLE */
+  .table-wrap { }
+  .table-head {
+    display: grid;
+    grid-template-columns: 1.8fr 80px 100px 80px 100px;
+    padding: 10px 24px;
+    background: #090c12;
+    border-bottom: 1px solid var(--border);
+  }
+  .th {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted2);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .table-row {
+    display: grid;
+    grid-template-columns: 1.8fr 80px 100px 80px 100px;
+    padding: 12px 24px;
+    border-bottom: 1px solid #0f1420;
+    align-items: center;
+    transition: background 0.1s;
+  }
+  .table-row:hover { background: #0d1017; }
+  .table-row:last-child { border-bottom: none; }
+  .stage-name { color: #cbd5e1; font-size: 14px; }
+  .target-val { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+  .actual-input {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 5px 8px;
+    width: 64px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .actual-input:focus { border-color: var(--accent); }
+  .gap-pos { color: var(--success); font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+  .gap-neg-mild { color: var(--warn); font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+  .gap-neg-bad { color: var(--danger); font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+  .gap-zero { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+
+  /* CONVERSION */
+  .conv-section { border-top: 1px solid var(--border); }
+  .conv-head {
+    display: grid;
+    grid-template-columns: 1.8fr 90px 90px 70px;
+    padding: 10px 24px;
+    background: #090c12;
+    border-bottom: 1px solid var(--border);
+  }
+  .conv-row {
+    display: grid;
+    grid-template-columns: 1.8fr 90px 90px 70px;
+    padding: 10px 24px;
+    border-bottom: 1px solid #0f1420;
+    align-items: center;
+  }
+  .conv-row:last-child { border-bottom: none; }
+  .conv-label { color: #64748b; font-size: 13px; }
+  .conv-baseline { color: #475569; font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: center; }
+  .conv-actual { font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: center; }
+  .conv-good { color: var(--text); }
+  .conv-warn { color: var(--warn); font-weight: 600; }
+  .conv-bad { color: var(--danger); font-weight: 600; }
+  .conv-delta { font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right; }
+
+  /* FOOTER */
+  .footer {
+    max-width: 1000px;
+    margin: 32px auto 0;
+    text-align: center;
+    color: var(--muted2);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 640px) {
+    .header { flex-direction: column; }
+    .table-head, .table-row { grid-template-columns: 1fr 60px 80px 60px 90px; }
+    body { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="eyebrow">Recruiting Operations · Sprint Tracker</div>
+    <h1>Hiring Sprint<br>Dashboard</h1>
+    <p class="subtitle">Sprint ends July 15, 2026 · <span class="days-left" id="daysLeft"></span></p>
+  </div>
+  <div class="header-right">
+    <div class="stat-box">
+      <div class="stat-label">Total Goal</div>
+      <div class="stat-num">18</div>
+      <div class="stat-sub">remaining hires</div>
+    </div>
+    <div class="week-control">
+      <div class="stat-label">Current Week</div>
+      <div class="week-btns">
+        <button class="week-btn" onclick="changeWeek(-1)">‹</button>
+        <div class="week-num" id="weekNum">1</div>
+        <button class="week-btn" onclick="changeWeek(1)">›</button>
+      </div>
+      <div class="week-of">of 7 weeks</div>
+    </div>
+  </div>
+</div>
+
+<div class="overall-bar">
+  <div class="bar-header">
+    <span class="bar-label">Overall Sprint Progress</span>
+    <span class="bar-value mono" id="overallVal">0 / 18 new hires closed</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="overallFill" style="width:0%; background: linear-gradient(90deg, #6366f1, #818cf8);"></div>
+  </div>
+</div>
+
+<div class="cards">
+  <!-- TECH CARD -->
+  <div class="card card-tech">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><span class="dot">◆</span> Tech</div>
+        <div class="card-goal">Goal: <strong>35 total hires</strong> (13 remaining) by July 15</div>
+      </div>
+      <span class="badge" id="techBadge">ON TRACK</span>
+    </div>
+    <div class="hire-progress">
+      <div class="hire-row">
+        <span class="hire-label">Cumulative Hires</span>
+        <span class="hire-num" id="techHireNum">22 <span>/ 35</span></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="techHireFill" style="width:63%; background: linear-gradient(90deg, #6366f1, #a5b4fc); box-shadow: 0 0 10px #6366f155;"></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <span class="th">Stage</span>
+        <span class="th">Target</span>
+        <span class="th">Actual</span>
+        <span class="th">Gap</span>
+        <span class="th">Status</span>
+      </div>
+      <div id="techRows"></div>
+    </div>
+    <div class="conv-section">
+      <div class="conv-head">
+        <span class="th">Conversion</span>
+        <span class="th" style="text-align:center">Baseline</span>
+        <span class="th" style="text-align:center">This Week</span>
+        <span class="th" style="text-align:right">Δ</span>
+      </div>
+      <div id="techConv"></div>
+    </div>
+  </div>
+
+  <!-- NONTECH CARD -->
+  <div class="card card-nontech">
+    <div class="card-header">
+      <div>
+        <div class="card-title"><span class="dot">◆</span> Non-Tech</div>
+        <div class="card-goal">Goal: <strong>21 total hires</strong> (5 remaining) by July 15</div>
+      </div>
+      <span class="badge" id="nontechBadge">ON TRACK</span>
+    </div>
+    <div class="hire-progress">
+      <div class="hire-row">
+        <span class="hire-label">Cumulative Hires</span>
+        <span class="hire-num" id="nontechHireNum">16 <span>/ 21</span></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="nontechHireFill" style="width:76%; background: linear-gradient(90deg, #059669, #34d399); box-shadow: 0 0 10px #34d39955;"></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <span class="th">Stage</span>
+        <span class="th">Target</span>
+        <span class="th">Actual</span>
+        <span class="th">Gap</span>
+        <span class="th">Status</span>
+      </div>
+      <div id="nontechRows"></div>
+    </div>
+    <div class="conv-section">
+      <div class="conv-head">
+        <span class="th">Conversion</span>
+        <span class="th" style="text-align:center">Baseline</span>
+        <span class="th" style="text-align:center">This Week</span>
+        <span class="th" style="text-align:right">Δ</span>
+      </div>
+      <div id="nontechConv"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Enter this week's actuals in the input fields · Risk: ≥85% of target = On Track · 60–84% = At Risk · &lt;60% = Off Track<br>
+  Data resets on page refresh · For live Ashby data connect via API
+</div>
+
+<script>
+const SPRINT_END = new Date("2026-07-15");
+const WEEK_START = new Date("2026-05-28");
+
+const TECH_TARGETS = {
+  1:{rps:31,hms:21,onsite:8,offers:3,hires:2},
+  2:{rps:31,hms:21,onsite:8,offers:3,hires:2},
+  3:{rps:31,hms:21,onsite:7,offers:2,hires:2},
+  4:{rps:31,hms:21,onsite:7,offers:2,hires:2},
+  5:{rps:23,hms:15,onsite:6,offers:2,hires:2},
+  6:{rps:23,hms:15,onsite:6,offers:2,hires:2},
+  7:{rps:23,hms:15,onsite:6,offers:2,hires:1}
+};
+
+const NONTECH_TARGETS = {
+  1:{rps:12,hms:7,onsite:2,offers:1,hires:1},
+  2:{rps:12,hms:7,onsite:2,offers:1,hires:1},
+  3:{rps:12,hms:7,onsite:2,offers:1,hires:1},
+  4:{rps:12,hms:7,onsite:2,offers:1,hires:1},
+  5:{rps:7,hms:4,onsite:2,offers:1,hires:1},
+  6:{rps:7,hms:4,onsite:1,offers:1,hires:1},
+  7:{rps:6,hms:4,onsite:1,offers:1,hires:1}
+};
+
+const TECH_BASELINE = {rpsHms:67,hmsOnsite:39,onsiteOffer:33,offerAccept:81};
+const NONTECH_BASELINE = {rpsHms:59,hmsOnsite:33,onsiteOffer:49,offerAccept:84};
+const STAGES = [
+  {key:"rps", label:"RPS (Phone Screen)"},
+  {key:"hms", label:"HMS (Hiring Manager)"},
+  {key:"onsite", label:"Onsite Interview"},
+  {key:"offers", label:"Offers Extended"},
+  {key:"hires", label:"Hires Closed"}
+];
+
+let currentWeek = Math.min(7, Math.max(1, Math.floor((new Date() - WEEK_START) / (7*24*60*60*1000)) + 1));
+let techActuals = {rps:0,hms:0,onsite:0,offers:0,hires:0};
+let nontechActuals = {rps:0,hms:0,onsite:0,offers:0,hires:0};
+let techCumulative = 22;
+let nontechCumulative = 16;
+
+function getDaysLeft() {
+  return Math.max(0, Math.ceil((SPRINT_END - new Date()) / (1000*60*60*24)));
+}
+
+function getRisk(target, actual) {
+  if (target === 0) return "on";
+  const r = actual / target;
+  if (r >= 0.85) return "on";
+  if (r >= 0.6) return "risk";
+  return "off";
+}
+
+function badgeHTML(status) {
+  const map = {on:"badge badge-on",risk:"badge badge-risk",off:"badge badge-off"};
+  const labels = {on:"ON TRACK",risk:"AT RISK",off:"OFF TRACK"};
+  return `<span class="${map[status]}">${labels[status]}</span>`;
+}
+
+function gapClass(gap, target, actual) {
+  if (gap >= 0) return "gap-pos";
+  const r = actual / target;
+  if (r >= 0.6) return "gap-neg-mild";
+  return "gap-neg-bad";
+}
+
+function renderRows(containerId, targets, actuals, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = STAGES.map(s => {
+    const t = targets[s.key];
+    const a = actuals[s.key];
+    const gap = a - t;
+    const risk = getRisk(t, a);
+    const gc = a === 0 ? "gap-zero" : gapClass(gap, t, a);
+    const gapStr = gap > 0 ? `+${gap}` : gap === 0 ? "—" : gap;
+    return `<div class="table-row">
+      <span class="stage-name">${s.label}</span>
+      <span class="target-val">${t}</span>
+      <input class="actual-input" type="number" min="0" value="${a}"
+        onchange="updateActual('${type}','${s.key}',this.value)">
+      <span class="${gc}">${gapStr}</span>
+      ${badgeHTML(risk)}
+    </div>`;
+  }).join('');
+}
+
+function renderConv(containerId, actuals, baseline) {
+  const a = actuals;
+  const conv = {
+    rpsHms: a.rps > 0 ? Math.round((a.hms/a.rps)*100) : baseline.rpsHms,
+    hmsOnsite: a.hms > 0 ? Math.round((a.onsite/a.hms)*100) : baseline.hmsOnsite,
+    onsiteOffer: a.onsite > 0 ? Math.round((a.offers/a.onsite)*100) : baseline.onsiteOffer,
+    offerAccept: a.offers > 0 ? Math.round((a.hires/a.offers)*100) : baseline.offerAccept
+  };
+  const rows = [
+    {label:"RPS → HMS", base: baseline.rpsHms, actual: conv.rpsHms},
+    {label:"HMS → Onsite", base: baseline.hmsOnsite, actual: conv.hmsOnsite},
+    {label:"Onsite → Offer", base: baseline.onsiteOffer, actual: conv.onsiteOffer},
+    {label:"Offer → Accept", base: baseline.offerAccept, actual: conv.offerAccept}
+  ];
+  const container = document.getElementById(containerId);
+  container.innerHTML = rows.map((r,i) => {
+    const diff = r.actual - r.base;
+    const isReg = diff < -3;
+    const isImp = diff > 3;
+    const cls = isReg ? "conv-bad" : isImp ? "conv-actual conv-good" : "conv-actual conv-good";
+    const dcls = isReg ? "conv-delta" : isImp ? "conv-delta" : "conv-delta";
+    const dcolor = isReg ? "color:var(--danger)" : isImp ? "color:var(--success)" : "color:var(--muted)";
+    return `<div class="conv-row${i===rows.length-1?'':''}" style="${i===rows.length-1?'border-bottom:none':''}">
+      <span class="conv-label">${r.label}</span>
+      <span class="conv-baseline">${r.base}%</span>
+      <span class="conv-actual ${isReg?'conv-bad':isImp?'':'conv-good'}">${r.actual}%</span>
+      <span class="${dcls}" style="${dcolor}">${diff>0?'+':''}${diff}%</span>
+    </div>`;
+  }).join('');
+}
+
+function getOverallRisk(targets, actuals) {
+  const statuses = STAGES.map(s => getRisk(targets[s.key], actuals[s.key]));
+  if (statuses.includes("off")) return "off";
+  if (statuses.includes("risk")) return "risk";
+  return "on";
+}
+
+function render() {
+  const t = TECH_TARGETS[currentWeek];
+  const nt = NONTECH_TARGETS[currentWeek];
+
+  document.getElementById("weekNum").textContent = currentWeek;
+  document.getElementById("daysLeft").textContent = getDaysLeft() + " days remaining";
+
+  renderRows("techRows", t, techActuals, "tech");
+  renderRows("nontechRows", nt, nontechActuals, "nontech");
+  renderConv("techConv", techActuals, TECH_BASELINE);
+  renderConv("nontechConv", nontechActuals, NONTECH_BASELINE);
+
+  // badges
+  const techRisk = getOverallRisk(t, techActuals);
+  const nontechRisk = getOverallRisk(nt, nontechActuals);
+  document.getElementById("techBadge").outerHTML = badgeHTML(techRisk).replace('span class="badge', 'span id="techBadge" class="badge');
+  document.getElementById("nontechBadge").outerHTML = badgeHTML(nontechRisk).replace('span class="badge', 'span id="nontechBadge" class="badge');
+
+  // hire progress
+  const techPct = Math.min(100, Math.round((techCumulative/35)*100));
+  const nontechPct = Math.min(100, Math.round((nontechCumulative/21)*100));
+  document.getElementById("techHireNum").innerHTML = `${techCumulative} <span>/ 35</span>`;
+  document.getElementById("nontechHireNum").innerHTML = `${nontechCumulative} <span>/ 21</span>`;
+  document.getElementById("techHireFill").style.width = techPct + "%";
+  document.getElementById("nontechHireFill").style.width = nontechPct + "%";
+
+  // overall
+  const newHires = (techCumulative - 22) + (nontechCumulative - 16);
+  const overallPct = Math.min(100, Math.round((newHires/18)*100));
+  document.getElementById("overallVal").textContent = `${Math.max(0,newHires)} / 18 new hires closed`;
+  document.getElementById("overallFill").style.width = Math.max(0,overallPct) + "%";
+}
+
+function updateActual(type, key, val) {
+  const n = parseInt(val) || 0;
+  if (type === "tech") {
+    techActuals[key] = n;
+    if (key === "hires") techCumulative = 22 + n;
+  } else {
+    nontechActuals[key] = n;
+    if (key === "hires") nontechCumulative = 16 + n;
+  }
+  render();
+}
+
+function changeWeek(dir) {
+  currentWeek = Math.min(7, Math.max(1, currentWeek + dir));
+  techActuals = {rps:0,hms:0,onsite:0,offers:0,hires:0};
+  nontechActuals = {rps:0,hms:0,onsite:0,offers:0,hires:0};
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
